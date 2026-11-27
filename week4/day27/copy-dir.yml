@@ -1,0 +1,11 @@
+---
+- name: Copy Pathnex files
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Copy directory
+      copy:
+        src: /opt/pathnex/
+        dest: /backup/pathnex/
+        remote_src: yes
