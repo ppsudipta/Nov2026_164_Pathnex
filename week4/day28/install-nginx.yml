@@ -1,0 +1,10 @@
+---
+- name: Install nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install nginx package
+      yum:
+        name: nginx
+        state: present
