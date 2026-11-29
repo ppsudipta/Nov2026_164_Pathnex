@@ -1,0 +1,16 @@
+---
+- name: Create pathnex-admin user
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Create user
+      user:
+        name: pathnex-admin
+        shell: /bin/bash
+        state: present
+
+    - name: Add SSH key
+      authorized_key:
+        user: pathnex-admin
+        key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"

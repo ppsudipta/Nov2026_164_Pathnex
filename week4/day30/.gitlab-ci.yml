@@ -1,0 +1,33 @@
+stages:
+  - infrastructure
+  - app_deployment
+  - monitoring_checks
+
+variables:
+  INSTITUTE_NAME: "Pathnex"
+  TEAM: "DevOps"
+  ENV: "prod"
+  PROJECT: "Pathnex-Training"
+
+infrastructure:
+  stage: infrastructure
+  image: hashicorp/terraform:light
+  script:
+    - terraform init
+    - terraform apply -auto-approve
+    - echo "EC2 with Project=$PROJECT for $INSTITUTE_NAME"
+
+app_deployment:
+  stage: app_deployment
+  image: alpine:latest
+  script:
+    - echo "Ansible user + K8s deployment for $TEAM"
+    - echo "ansible-playbook -i inventory.ini create-admin.yml"
+    - echo "kubectl apply -f deployment-service.yaml"
+
+monitoring_checks:
+  stage: monitoring_checks
+  image: alpine:latest
+  script:
+    - echo "IP / Disk / Memory menu checks"
+    - echo "1" | sh menu.sh || true

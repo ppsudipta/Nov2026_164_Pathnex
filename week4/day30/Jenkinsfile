@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+    environment {
+        INSTITUTE_NAME = "Pathnex"
+        TEAM = "DevOps"
+        ENV = "prod"
+        PROJECT = "Pathnex-Training"
+    }
+    stages {
+        stage('Infrastructure') {
+            steps {
+                sh 'echo "Terraform EC2 with Project=$PROJECT"'
+                sh 'terraform init && terraform apply -auto-approve'
+            }
+        }
+        stage('App Deployment') {
+            steps {
+                sh 'ansible-playbook -i inventory.ini create-admin.yml'
+                sh 'kubectl apply -f deployment-service.yaml'
+            }
+        }
+        stage('Monitoring Checks') {
+            steps {
+                sh 'echo "1" | bash menu.sh || true'
+            }
+        }
+    }
+}
