@@ -1,0 +1,33 @@
+stages:
+  - infrastructure
+  - app_deployment
+  - monitoring_checks
+
+variables:
+  INSTITUTE_NAME: "Pathnex"
+  TEAM: "DevOps"
+  ENV: "prod"
+  PROJECT: "Pathnex-Training"
+
+infrastructure:
+  stage: infrastructure
+  image: hashicorp/terraform:light
+  script:
+    - terraform init
+    - terraform apply -auto-approve
+    - echo "Infra ready for $PROJECT ($INSTITUTE_NAME / $TEAM / $ENV)"
+
+app_deployment:
+  stage: app_deployment
+  image: alpine:latest
+  script:
+    - echo "Running Ansible + Kubernetes for $PROJECT"
+    - echo "ansible-playbook -i inventory.ini install-nginx.yml"
+    - echo "kubectl apply -f deployment-pvc.yaml"
+
+monitoring_checks:
+  stage: monitoring_checks
+  image: alpine:latest
+  script:
+    - echo "CPU / Memory / Disk / IP / Top process checks for $INSTITUTE_NAME"
+    - sh system_checks.sh || true
