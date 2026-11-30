@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pathnex-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pathnex
+  template:
+    metadata:
+      labels:
+        app: pathnex
+    spec:
+      containers:
+        - name: app
+          image: nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pathnex-clusterip
+spec:
+  type: ClusterIP
+  selector:
+    app: pathnex
+  ports:
+    - port: 80
+      targetPort: 80
